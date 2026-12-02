@@ -52,6 +52,8 @@ const historyChoice=document.getElementById('history-choice');
 const historyDepartment=document.getElementById('history-department');
 const historyStatus=document.getElementById('history-status');
 const historyResult=document.getElementById('history-result');
+const isGitHubPages=location.hostname.endsWith('.github.io');
+let staticSnapshot;
 let departments=[], historyRequest=0;
 function element(tag,label){
  const node=document.createElement(tag);
@@ -59,7 +61,30 @@ function element(tag,label){
  return node;
 }
 async function historyApi(path,params){
+ if(isGitHubPages){
+  staticSnapshot??=fetch(new URL('./adiga-snapshot.json',location.href))
+   .then(response=>{
+    if(!response.ok)throw new Error('저장된 입결을 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.');
+    return response.json();
+   })
+   .catch(error=>{staticSnapshot=undefined;throw error});
+  const records=await staticSnapshot;
+  const query=new URLSearchParams(params);
+  if(path==='departments'){
+   const normalize=value=>(value??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').replace(/대학교/g,'대');
+   const school=normalize(query.get('school'));
+   const major=normalize(query.get('major'));
+   if(!school||!major)throw new Error('대학과 학과 이름을 입력해 주세요.');
+   return {departments:records.filter(record=>normalize(record.name).includes(school)&&normalize(record.department).includes(major))};
+  }
+  const record=records.find(item=>item.id===query.get('id')&&item.code===query.get('code'));
+  if(!record)throw new Error('저장된 입결이 없습니다.');
+  return {years:record.years,snapshot:true};
+ }
  const response=await fetch('/api/'+path+'?'+new URLSearchParams(params));
+ if(!response.headers.get('content-type')?.includes('application/json')){
+  throw new Error('입결 검색 서버에 연결하지 못했습니다. 잠시 후 다시 검색해 주세요.');
+ }
  const data=await response.json();
  if(!response.ok)throw new Error(data.error||'검색에 실패했습니다.');
  return data;
@@ -136,7 +161,9 @@ historyForm.addEventListener('submit',async event=>{
   if(request!==historyRequest)return;
   departments=result.departments;
   if(!departments.length){
-   historyStatus.textContent='일치하는 모집단위가 없습니다. 학과 이름을 짧게 입력하거나 공식 명칭으로 다시 검색해 주세요.';
+   historyStatus.textContent=isGitHubPages
+    ?'저장된 12개 모집단위에 일치하는 결과가 없습니다. 다른 모집단위는 아래 어디가 링크에서 확인할 수 있어요.'
+    :'일치하는 모집단위가 없습니다. 학과 이름을 짧게 입력하거나 공식 명칭으로 다시 검색해 주세요.';
    return;
   }
   historyDepartment.replaceChildren(...departments.map((item,index)=>new Option(item.name+' · '+item.department,index)));
