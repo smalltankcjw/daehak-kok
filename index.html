@@ -1,0 +1,186 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="한국 대학입시 전형 검색 및 성적 비교 시제품"><title>대학콕</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#142c32;font:16px/1.55 system-ui,sans-serif}header{background:#102e34;color:#fff}header>div,main{max-width:1100px;margin:auto;padding:24px}header a{color:#bbefe0}nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(2.4rem,6vw,4.3rem);letter-spacing:-.08em;margin:24px 0 0;line-height:1.13}header p{color:#c7dce0;margin:12px 0 24px}h2{margin:0 0 12px;letter-spacing:-.04em}form,article{background:white;border:1px solid #d6e3e3;border-radius:16px;padding:22px}.grid,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}label{display:block;font-size:.9rem;font-weight:650}input,select,button{font:inherit}input,select{display:block;width:100%;padding:10px 12px;border:1px solid #9cb4b8;border-radius:8px;background:#fff;color:inherit;margin-top:4px}button{background:#096b58;border:0;border-radius:8px;color:white;padding:10px 16px;cursor:pointer}button[type=reset]{background:#e8f2f0;color:#17423d}hr{margin:20px 0;border:0;border-top:1px solid #d6e3e3}.actions{display:flex;gap:8px;margin-top:16px}.notice{background:#e0f0eb;border-left:4px solid #20856e;padding:12px 16px;margin:0 0 16px}.muted,small{color:#486369}h3{margin:5px 0 0;font-size:1.3rem}dl{margin:12px 0}dl div{display:flex;justify-content:space-between;gap:10px}dd{margin:0;text-align:right}.score{border-top:1px solid #d6e3e3;padding-top:10px;font-weight:700;color:#09624f}summary{cursor:pointer;color:#09624f}a{color:#09624f;text-underline-offset:3px}.result{margin:22px 0 10px;font-weight:700}[hidden]{display:none!important}
+</style>
+<header><div><nav><strong>대학콕</strong><a href="https://www.adiga.kr/uct/acd/ade/criteriaAndResultView.do?menuId=PCUCTACD2000">어디가 공식 입시정보</a></nav><h1>대학·학과·전형 검색</h1><p>원하는 조건을 고르고, 내신이나 수능 성적을 이전 학년도 입결과 비교하세요.</p></div></header>
+<main><article id="history">
+<h2>대학·학과별 3개년 입결</h2>
+<p class="muted">대학과 학과 이름을 입력하면 어디가에 공개된 2024~2026학년도 입결을 검색합니다. 배포본에는 12개 모집단위의 공식 입결이 저장되어 있습니다.</p>
+<form id="history-form" style="padding:0;border:0">
+<div class="grid">
+<label>대학<input name="school" type="search" placeholder="예: 서울대" required maxlength="60"></label>
+<label>학과<input name="major" type="search" placeholder="예: 통계학과" required maxlength="60"></label>
+</div>
+<div class="actions"><button>3개년 입결 검색</button></div>
+</form>
+<p id="history-status" role="status"></p>
+<label id="history-choice" hidden>검색된 학과<select id="history-department"></select></label>
+<div id="history-result" style="overflow-x:auto;margin-top:16px"></div>
+<p class="muted">최종등록자 70%컷은 수시의 학생부 환산등급과 정시의 수능 평균 백분위를 표시합니다. 공개되지 않은 항목은 빈 값으로 표시합니다.</p>
+<p><a href="https://www.adiga.kr/uct/acd/ade/criteriaAndResultView.do?menuId=PCUCTACD2000">어디가 대학별 입시결과</a></p>
+</article><div style="margin-top:24px"><p class="notice"><strong>조건 검색 예시</strong>　아래 조건 검색과 성적 비교는 예시 데이터로 동작합니다.</p>
+
+<form id="filters"><h2>검색 조건</h2><div class="grid">
+<label>대학·학과<input name="query" type="search" placeholder="예: 컴퓨터공학"></label>
+<label>모집 학년도<select name="year"><option value="">전체</option><option>2027</option><option>2026</option></select></label>
+<label>지역<select name="region"><option value="">전체</option><option>서울</option><option>경기</option><option>대전</option><option>부산</option></select></label>
+<label>모집 시기<select name="season"><option value="">전체</option><option>수시</option><option>정시</option></select></label>
+<label>전형 유형<select name="track"><option value="">전체</option><option>학생부교과</option><option>학생부종합</option><option>수능위주</option></select></label>
+<label>수능최저<select name="minimum"><option value="">전체</option><option>없음</option><option>있음</option><option>해당 없음</option></select></label>
+</div><hr><h2>성적 비교 <small>(선택)</small></h2><div class="grid">
+<label>내신 평균 등급<input name="grade" type="number" step=".01" min="1" max="9" placeholder="9등급제 · 예: 2.80"></label>
+<label>국어·수학·탐구 평균 백분위<input name="percentile" type="number" step=".01" min="0" max="100" placeholder="예: 87.50"></label>
+<label>정렬<select name="sort"><option value="default">모집 학년도순</option><option value="near">입력 성적과 가까운 순</option></select></label>
+</div><div class="actions"><button>검색 및 비교</button><button type="reset">초기화</button></div></form>
+<p id="status" class="result" aria-live="polite"></p><section id="results" aria-label="검색 결과" class="cards"></section>
+<p class="muted">70%컷과의 차이를 같은 지표 안에서 계산합니다. 내신 등급은 낮을수록, 백분위는 높을수록 높은 성적입니다. 대학별 환산점수와 지원자격은 공식 모집요강에서 확인하세요.</p></div></main>
+<script>
+const data=[
+[2027,'예시 한빛대','컴퓨터공학과','서울','수시','학생부교과','있음',24,2.65,'국·수·영·탐 중 2개 등급 합 6 이내'],
+[2027,'예시 한빛대','컴퓨터공학과','서울','정시','수능위주','해당 없음',31,88.2,'국어·수학·영어·탐구 반영'],
+[2027,'예시 푸른대','소프트웨어학과','경기','수시','학생부종합','없음',20,null,'서류 평가와 면접'],
+[2027,'예시 푸른대','간호학과','경기','수시','학생부교과','없음',18,2.32,'학생부 교과 성적 반영'],
+[2027,'예시 새온대','컴퓨터공학과','대전','수시','학생부교과','없음',35,3.40,'학생부 교과 성적 반영'],
+[2027,'예시 새온대','경영학과','대전','정시','수능위주','해당 없음',28,78.5,'국어·수학·영어·탐구 반영'],
+[2027,'예시 해솔대','경영학과','부산','수시','학생부종합','없음',27,null,'서류 평가'],
+[2027,'예시 해솔대','컴퓨터공학과','부산','정시','수능위주','해당 없음',25,81.3,'국어·수학·영어·탐구 반영'],
+[2026,'예시 한빛대','컴퓨터공학과','서울','수시','학생부교과','있음',22,2.73,'국·수·영·탐 중 2개 등급 합 6 이내'],
+[2026,'예시 푸른대','소프트웨어학과','경기','정시','수능위주','해당 없음',21,84.6,'국어·수학·영어·탐구 반영']
+].map(([year,school,major,region,season,track,minimum,seats,cut,method])=>({year,school,major,region,season,track,minimum,seats,cut,method}));
+const historyForm=document.getElementById('history-form');
+const historyChoice=document.getElementById('history-choice');
+const historyDepartment=document.getElementById('history-department');
+const historyStatus=document.getElementById('history-status');
+const historyResult=document.getElementById('history-result');
+let departments=[], historyRequest=0;
+function element(tag,label){
+ const node=document.createElement(tag);
+ if(label!==undefined)node.textContent=label;
+ return node;
+}
+async function historyApi(path,params){
+ const response=await fetch('/api/'+path+'?'+new URLSearchParams(params));
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'검색에 실패했습니다.');
+ return data;
+}
+function showHistory(years){
+ const tracks=new Map();
+ for(const year of years){
+  for(const row of year.rows){
+   const key=JSON.stringify([row.season,row.type,row.track]);
+   if(!tracks.has(key))tracks.set(key,{label:row.season+' · '+row.track,years:new Map()});
+   tracks.get(key).years.set(year.year,row);
+  }
+ }
+ const table=element('table');
+ table.style.cssText='width:100%;min-width:635px;border-collapse:collapse;text-align:left';
+ const header=table.createTHead().insertRow();
+ header.append(element('th','모집 시기 · 전형'));
+ for(const {year,url} of years){
+  const th=element('th');
+  const link=element('a',year+'학년도');
+  link.href=url;link.target='_blank';link.rel='noopener';
+  th.append(link);header.append(th);
+ }
+ const body=table.createTBody();
+ for(const track of tracks.values()){
+  const row=body.insertRow();
+  row.style.borderTop='1px solid #d6e3e3';
+  const name=element('th',track.label);name.scope='row';row.append(name);
+  for(const year of years){
+   const cell=row.insertCell();cell.style.padding='10px 6px';
+   const result=track.years.get(year.year);
+   if(!result){cell.textContent=year.error?'조회 실패':'—';continue}
+   const unit=result.season.startsWith('수시')?'등급':' 백분위';
+   const metrics=[result.cut===null?'70%컷 —':'70%컷 '+result.cut+unit];
+   if(result.seats!==null)metrics.push('모집 '+result.seats+'명');
+   if(result.ratio!==null)metrics.push('경쟁률 '+result.ratio+':1');
+   cell.append(element('strong',metrics[0]),element('div',metrics.slice(1).join(' · ')));
+  }
+ }
+ historyResult.replaceChildren(table);
+}
+async function selectHistory(){
+ const request=++historyRequest;
+ const department=departments[Number(historyDepartment.value)];
+ if(!department)return;
+ historyResult.replaceChildren();
+ historyStatus.textContent=department.name+' '+department.department+' 입결을 불러오는 중입니다.';
+ try{
+  const {years,snapshot}=await historyApi('results',{id:department.id,code:department.code});
+  if(request!==historyRequest)return;
+  showHistory(years);
+  const issues=years.filter(y=>y.error||y.partial).map(y=>y.year+'학년도');
+  historyStatus.textContent=issues.length?issues.join(', ')+' 자료 일부를 불러오지 못했습니다. 표 위 학년도를 눌러 원본을 확인할 수 있어요.'
+    :years.some(y=>y.rows.length)?department.name+' '+department.department+' · '+(snapshot?'저장된 공식 입결':'3개년 조회 결과')
+    :'이 학과의 공개 입결이 없습니다.';
+ }catch{
+  if(request===historyRequest)historyStatus.textContent='입결을 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.';
+ }
+}
+historyForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const request=++historyRequest;
+ historyChoice.hidden=true;
+ historyResult.replaceChildren();
+ historyStatus.textContent='대학과 학과를 검색하는 중입니다.';
+ if(location.protocol==='file:'){
+  const url=new URL('https://daeip-search-lab.deepjive32.chatgpt.site/');
+  url.search=new URLSearchParams(new FormData(historyForm));url.hash='history';
+  location.href=url.href;
+  return;
+ }
+ try{
+  const result=await historyApi('departments',new FormData(historyForm));
+  if(request!==historyRequest)return;
+  departments=result.departments;
+  if(!departments.length){
+   historyStatus.textContent='일치하는 모집단위가 없습니다. 학과 이름을 짧게 입력하거나 공식 명칭으로 다시 검색해 주세요.';
+   return;
+  }
+  historyDepartment.replaceChildren(...departments.map((item,index)=>new Option(item.name+' · '+item.department,index)));
+  historyChoice.hidden=departments.length===1;
+  await selectHistory();
+ }catch(error){
+  if(request===historyRequest)historyStatus.textContent=error.message;
+ }
+});
+historyDepartment.addEventListener('change',selectHistory);
+const historyParams=new URLSearchParams(location.search);
+if(historyParams.has('school')&&historyParams.has('major')){
+ historyForm.elements.school.value=historyParams.get('school');
+ historyForm.elements.major.value=historyParams.get('major');
+ historyForm.requestSubmit();
+}
+function search(query){
+ const keywords=query.query.trim().toLowerCase().split(/\s+/);
+ const rows=data.filter(row=>keywords.every(word=>(row.school+' '+row.major).toLowerCase().includes(word))&&['year','region','season','track','minimum'].every(key=>!query[key]||String(row[key])===query[key])).map(row=>{
+  const exam=row.season==='정시';
+  const input=exam?query.percentile:query.grade;
+  const difference=row.cut===null||input===''?null:Number((exam?Number(input)-row.cut:row.cut-Number(input)).toFixed(2));
+  return {...row,difference,unit:exam?'점':'등급'};
+ });
+ if(query.sort==='near'&&(query.grade!==''||query.percentile!=='')){
+  // Group by metric because grades and percentile points use different scales.
+  rows.sort((a,b)=>Number(a.difference===null)-Number(b.difference===null)||a.season.localeCompare(b.season,'ko')||Math.abs(a.difference??0)-Math.abs(b.difference??0));
+ }
+ return rows;
+}
+const form=document.getElementById('filters'), results=document.getElementById('results'),status=document.getElementById('status');
+function render(){
+ const query=Object.fromEntries(new FormData(form));
+ const rows=search(query);
+ status.textContent=rows.length?'검색 결과 '+rows.length+'건':'검색 조건에 맞는 전형이 없습니다. 검색어나 필터를 바꿔 보세요.';
+ if(rows.length&&query.sort==='near'&&query.grade!==''&&query.percentile!=='')status.textContent+=' · 수시와 정시 안에서 각각 가까운 순';
+ results.innerHTML=rows.map(r=>{
+  const difference=r.difference;
+  const comparison=difference===null?'':difference===0?'입력 성적과 예시 70%컷이 같음':'입력 성적이 예시 70%컷보다 '+Math.abs(difference).toFixed(2)+r.unit+' '+(difference>0?'높음':'낮음');
+  return '<article><small>'+r.year+'학년도 · '+r.region+' · '+r.season+' '+r.track+'</small><h3>'+r.major+'</h3><div class="muted">'+r.school+'</div><dl><div><dt>모집인원</dt><dd>'+r.seats+'명</dd></div><div><dt>수능최저</dt><dd>'+r.minimum+'</dd></div><div><dt>'+(r.year-1)+'학년도 70%컷</dt><dd>'+(r.cut===null?'비교 지표 없음':r.cut.toFixed(2)+(r.season==='정시'?' (백분위)':'등급'))+'</dd></div></dl>'+(comparison?'<p class="score">'+comparison+'</p>':'')+'<details><summary>예시 전형 방법</summary><p>'+r.method+'</p></details></article>';
+ }).join('');
+}
+form.addEventListener('submit',event=>{event.preventDefault();render()});
+form.addEventListener('reset',()=>setTimeout(render,0));
+render();
+</script></html>
+
